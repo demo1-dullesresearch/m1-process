@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-18T03:54:48.600117Z",
+  "_captured_run_id": "r_31ac551842704b1aa063360e4417bf4e",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set TGT.MYOUTPUT has 24 observations and 4 variables.",
+    "NOTE: The data set WORK.DATA1 has 24 observations and 40 variables.",
+    "NOTE: The data set WORK.DATA2_BIN has 24 observations and 45 variables.",
+    "NOTE: There were 10 observations read from the data set TGT.MYOUTPUT."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

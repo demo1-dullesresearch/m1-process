@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_m1_process",
+  "source_file": "m1-process.sas",
+  "source_blob_sha": "9f563a8e4ab9c64e3937c80bfceb2ca6663a0fbb",
+  "source_commit": "5d919c10ac74bc16649a47fe2a78fd8a3b7438fc",
+  "notes": "Scoring pipeline (macro-built features, capping, logistic score). script.sas is byte-identical to m1-process.sas; autoexec.sas supplies a 24-row mock of cust_data.sas7bdat and a no-op %chckpt (the pysas checkpoint hook)."
+}
