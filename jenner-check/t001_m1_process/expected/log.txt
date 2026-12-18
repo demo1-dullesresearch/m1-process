@@ -1,0 +1,416 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* the repo's autoexec defines %chckpt as a checkpoint hook for the external pysas converter; here it is a no-op */
+5          %macro chckpt(mode);
+6          %mend;
+7
+8          /* small mock of data/cust_data.sas7bdat (24 rows, same column names), so the bundle is self-contained */
+9          options dlcreatedir;
+10         libname loc 'data';
+NOTE: Library LOC was created.
+NOTE: Libref LOC was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_31ac551842704b1aa063360e4417bf4e/data
+11         data loc.cust_data;
+12           length acc_id 8 var11 $12;
+13           do acc_id=1 to 24;
+14             var9_h1=(mod(acc_id,3)=0); var9_h2=0; var9_h3=0; var9_h4=(acc_id=5); var9_h5=0; var9_h6=0;
+15             var10_h1=acc_id*10; var10_h2=acc_id*5; var10_h3=0; var10_h4=acc_id; var10_h5=0; var10_h6=2000*(acc_id=7);
+16             var4_h1=mod(acc_id,4); var4_h2=mod(acc_id,2); var4_h3=(acc_id>20);
+17             var5=acc_id*600-50*(acc_id=3); var7=mod(acc_id,12)-1; var6=mod(acc_id,6)-(acc_id=2);
+18             var2=mod(acc_id,5)-(acc_id=4); var3=acc_id*30; var8=mod(acc_id,3);
+19             if mod(acc_id,4)=0 then var11='SELFEMPLOYED';
+20             else if mod(acc_id,4)=1 then var11='SELF';
+21             else var11='OTHR';
+22             output;
+23           end;
+24         run;
+
+NOTE: The data set LOC.CUST_DATA has 24 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+25
+26
+27         /* TODO: After the Dry Run step, change the mode to verify. */
+28         %chckpt(save);
+29
+30         options dlcreatedir msglevel=i;
+NOTE: Option MSGLEVEL changed to I.
+31         libname loc 'data';
+NOTE: Libref LOC was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_31ac551842704b1aa063360e4417bf4e/data
+32         libname tgt 'data/output';
+NOTE: Library TGT was created.
+NOTE: Libref TGT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_31ac551842704b1aa063360e4417bf4e/data/output
+33
+34
+35         %let input_ds = loc.cust_data;
+36         %let output_ds = tgt.myoutput;
+37
+38
+39         %let keep_varlist=
+40         acc_id
+41         var9_AVG06M
+42         var15
+43         var12
+44         ;
+45
+46         %let SELF1=SELFEMPLOYED;
+47         %let SELF2=SELFEMPLYD;
+48         %let SELF3=SELF;
+49
+50
+51         %macro avg (inv,p);
+52           %if %length(&p)=1 %then %let pt=0&p;%else %let pt=&p;
+53           %*array &inv._AVG&pt.{*}  &inv._h1 - &inv._h&p  ;
+54           &inv._AVG&pt.M=mean( of &inv._h1 - &inv._h&p);
+55           label &inv._AVG&pt.M="average &inv in last &p.M";
+56         %mend avg;
+57
+58         %macro max (inv,p);
+59           %if %length(&p)=1 %then %let pt=0&p;%else %let pt=&p;
+60           &inv._MAX&pt.M=max( of &inv._h1 - &inv._h&p);
+61           label &inv._MAX&pt.M="max of &inv in &p.M";
+62         %mend max;
+63
+64
+65         %macro msx (inv,p);
+66           %if %length(&p)=1 %then %let pt=0&p;%else %let pt=&p;
+67           array &inv._MSX&pt.{*} &inv._h1 - &inv._h&p;
+68             %do i=1 %to &p;
+69                 &inv._MSX&pt.{&i} = &inv._h&i;
+70             %end;
+71             _tmp=min(%eval(&p-1),TTT);
+72             &inv._MAX&pt.M=max( of &inv._h1 - &inv._h&p);
+73               if %do i=1 %to &p;(&inv._MSX&pt.[&i] =0 or &inv._MSX&pt.[&i] =.  ) and %end; (&inv._MSX&pt.[_tmp+1]=0 or &inv._MSX&pt.[_tmp+1]=. ) then
+74             &inv._MSX&pt.M=.;
+75             %do i=1 %to &p; else if (&inv._MSX&pt.[&i]=&inv._MAX&pt.M) then &inv._MSX&pt.M=%eval(&i-1);%end;
+76           label &inv._MSX&pt.M="# of mon since &inv=maximum in last &p.mon";
+77         %mend msx;
+78
+79
+80         proc contents data=&input_ds varnum;
+81         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+82
+83         data data1;
+84         set &input_ds;
+85
+86         TTT = 12;
+87
+88         %MSX(var4,3);
+89         %AVG(var9, 6);
+90         %MAX(var10,6);
+91
+92
+93         if var2<0 then do;
+94             var2_miss_rc = .;
+95             var2=0; end;
+96         else if var2>3 then do;
+97             var2_miss_rc = 1;
+98             var2=3; end;
+99         else var2_miss_rc = 1;
+100
+101        if var3<0 then do;
+102            var3_miss_rc = .;
+103            var3=0; end;
+104        else if var3>436 then do;
+105            var3_miss_rc = 1;
+106            var3=436; end;
+107        else var3_miss_rc = 1;
+108
+109        if var4_MSX03M<0 or var4_MSX03M = . then do;
+110            var4_MSX03M_miss_rc = .;
+111            var4_MSX03M=0; end;
+112        else if var4_MSX03M>2 then do;
+113            var4_MSX03M_miss_rc = 1;
+114            var4_MSX03M=2; end;
+115        else var4_MSX03M_miss_rc = 1;
+116
+117        if var5=. then do;
+118            var5_miss_rc = .;
+119            var5=0; end;
+120        else if  var5~=. and var5<0 then do;
+121            var5_miss_rc = 1;
+122            var5=0; end;
+123        else if var5>13378.87 then do;
+124            var5_miss_rc = 1;
+125            var5=13378.87; end;
+126        else var5_miss_rc = 1;
+127
+128        if var6<0 then do;
+129            var6_miss_rc = .;
+130            var6=0; end;
+131        else if var6>4 then do;
+132            var6_miss_rc = 1;
+133            var6=4; end;
+134        else var6_miss_rc = 1;
+135
+136        if var7<0 then do;
+137            var7_miss_rc = .;
+138            var7=0; end;
+139        else if var7>10 then do;
+140            var7_miss_rc = 1;
+141            var7=10; end;
+142        else var7_miss_rc = 1;
+143
+144        if var7_miss_rc=. or var6_miss_rc=. then
+145        var7_3_miss_rc=.;
+146        else var7_3_miss_rc=1;
+147
+148        if var8=. then do;
+149            var8_miss_rc = .;
+150            var8=0; end;
+151        else if var8>1 then do;
+152            var8_miss_rc = 1;
+153            var8=1; end;
+154        else var8_miss_rc = 1;
+155
+156        if var9_AVG06M<0 then do;
+157            var9_AVG06M_miss_rc = .;
+158            var9_AVG06M=0; end;
+159        else if var9_AVG06M>0.166666667 then do;
+160            var9_AVG06M_miss_rc = 1;
+161            var9_AVG06M=0.166666667; end;
+162        else var9_AVG06M_miss_rc = 1;
+163
+164        if var10_MAX06M<0 then do;
+165            var10_MAX06M_miss_rc = .;
+166            var10_MAX06M=0; end;
+167        else if var10_MAX06M>1706 then do;
+168            var10_MAX06M_miss_rc = 1;
+169            var10_MAX06M=1706; end;
+170        else var10_MAX06M_miss_rc = 1;
+171
+172        var15 = (compress (var11) in ("&SELF1","&SELF2","&SELF3"));
+173
+174        run;
+
+NOTE: There were 24 observations read from the data set LOC.CUST_DATA.
+NOTE: The data set WORK.DATA1 has 24 observations and 40 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+175
+176        proc freq;
+177        table var11;
+178        run;
+NOTE: There were 24 observations read from the data set WORK.DATA1.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+179        /* pysas://inline
+180        print(loc.cust_data.pivot_table(index='var11', aggfunc=[len]))
+181        */
+182
+183
+184        proc contents varnum;
+185        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+186
+187
+188        /*
+189        Check var10_MAX06M_miss_rc count
+190        */
+191        proc sql ;
+192           select count(*) from data1
+193           where var10_MAX06M_miss_rc = .;
+194        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+195
+196        /*
+197        Introduce var14_06M_IND bin indicator based on var9_AVG06M, change scale
+198        */
+199        data data2_bin;
+200            set data1;
+201            var7_3 = var7 - var6;
+202            var3_sqrt =round((var3)**0.5,0.001);
+203
+204            var10_MAX06M_d1k = var10_MAX06M /1000;
+205            var5_d1k  = var5 / 1000;
+206            var14_06M_IND = (var9_AVG06M>0);
+207        run;
+
+NOTE: There were 24 observations read from the data set WORK.DATA1.
+NOTE: The data set WORK.DATA2_BIN has 24 observations and 45 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+208
+209        /*
+210        Final metadata check before going into the model
+211        */
+212        proc contents varnum;
+213        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+214
+215        data &output_ds (keep=&keep_varlist);
+216        set data2_bin;
+217        if var15=1 then
+218             do;
+219             _odds_ = -2.9008379557983 +
+220             var2 *0.51321074701043 +
+221             var6 *0.30869615973879 +
+222             var3_sqrt *-0.1043988021714 +
+223             var10_MAX06M_d1k *0.57328563884535 +
+224             var5_d1k *0.07479182006707 +
+225             var4_MSX03M *-0.266503841006 +
+226             var8 *-0.4633683405225 +
+227             var7_3 *0.09645397289283 +
+228             var14_06M_IND *0.64209219214701 +
+229             1*0.47716463611303 ;
+230             var12 = exp(_odds_) / (1 + exp( _odds_));
+231             end;
+232
+233        else if var15=0 then
+234             do;
+235            _odds_ = -2.8248754875705 +
+236             var2 *0.3237162514663 +
+237             var6 *0.1861264978875 +
+238             var3_sqrt *-0.0770334444827 +
+239             var10_MAX06M_d1k *0.4585068268165 +
+240             var5_d1k *0.0744211100811 +
+241             var4_MSX03M *-0.2234353377510 +
+242             var8 *-0.2800241718867 +
+243             var7_3 *0.0948774483357 +
+244             var14_06M_IND *0.4738297195033 +
+245             0*0.3760174674156 ;
+246             var12 = exp(_odds_) / (1 + exp( _odds_));
+247             end;
+248
+249        beta_var2=(var2-0.44)*0.51321074701043;
+250        beta_var6=(var6-0.34)*0.30869615973879;
+251        beta_var3_sqrt=(var3_sqrt-13.34)*-0.1043988021714;
+252        beta_var10_MAX06M_d1k=(var10_MAX06M_d1k-0.05)*0.57328563884535;
+253        beta_var5_d1k=(var5_d1k-2.76)*0.07479182006707;
+254        beta_var4_MSX03M=(var4_MSX03M-1.01)*-0.266503841006;
+255        beta_var8=(var8- 0.73)*-0.4633683405225;
+256        beta_var7_3=(var7_3- 1.22)*0.09645397289283;
+257        beta_var14_06M_IND=(var14_06M_IND-0.05)*0.64209219214701;
+258
+259        /*
+260        array beta(9)
+261        beta_var2
+262        beta_var6
+263        beta_var3_sqrt
+264        beta_var10_MAX06M_d1k
+265        beta_var5_d1k
+266        beta_var4_MSX03M
+267        beta_var8
+268        beta_var7_3
+269        beta_var14_06M_IND;
+270        */
+271
+272        array beta_code(9) $ ;
+273        beta_code(1)='3234';
+274        beta_code(2)='2017';
+275        beta_code(3)='3235';
+276        beta_code(4)='3206';
+277        beta_code(5)='3165';
+278        beta_code(6)='3232';
+279        beta_code(7)='3233';
+280        beta_code(8)='2021';
+281        beta_code(9)='3139';
+282
+283
+284        array missing_rc(9)
+285        var2_miss_rc
+286        var6_miss_rc
+287        var3_miss_rc
+288        var10_MAX06M_miss_rc
+289        var5_miss_rc
+290        var4_MSX03M_miss_rc
+291        var8_miss_rc
+292        var7_3_miss_rc
+293        var9_AVG06M_miss_rc;
+294
+295        array inconvenience_sup(9)
+296        var2_in_sup
+297        var6_in_sup
+298        var3_in_sup
+299        var10_MAX06M_in_sup
+300        var5_in_sup
+301        var4_MSX03M_in_sup
+302        var8_in_sup
+303        var7_3_in_sup
+304        var14_06M_IND_in_sup;
+305
+306        if var2 <=0 then var2_in_sup=.;
+307        else var2_in_sup=1;
+308        if var6 <=0 then var6_in_sup=.;
+309        else var6_in_sup=1;
+310        if var3_sqrt >=7 then var3_in_sup=.;
+311        else var3_in_sup=1;
+312        if var10_MAX06M_d1k <=0 then var10_MAX06M_in_sup=.;
+313        else var10_MAX06M_in_sup=1;
+314        if var5_d1k <=0.5 then var5_in_sup=.;
+315        else var5_in_sup=1;
+316        if var4_MSX03M >=2 then var4_MSX03M_in_sup=.;
+317        else var4_MSX03M_in_sup=1;
+318        if var8 >=1 then var8_in_sup=.;
+319        else var8_in_sup=1;
+320        if var7_3 <=0 then var7_3_in_sup=.;
+321        else var7_3_in_sup=1;
+322        if var14_06M_IND =0 then var14_06M_IND_in_sup=.;
+323        else var14_06M_IND_in_sup=1;
+324
+325        run;
+
+NOTE: There were 24 observations read from the data set WORK.DATA2_BIN.
+NOTE: The data set TGT.MYOUTPUT has 24 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+326
+327        proc contents varnum data=&output_ds;
+328           title 'metadata';
+329        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+330
+331
+332        proc print data=&output_ds(obs=10);
+333           title 'first 10';
+334        run;
+
+NOTE: There were 10 observations read from the data set TGT.MYOUTPUT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

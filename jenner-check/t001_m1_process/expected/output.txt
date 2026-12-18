@@ -1,0 +1,278 @@
+                                                   The Jenner System               03:54 Friday, December 18, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        LOC.CUST_DATA          Observations          24
+                         Member Type          DATA                   Variables             23
+                         Engine               PARQUET                Indexes               0
+                         Created              12/18/2026 03:54:37    Observation Length    192
+                         Last Modified        12/18/2026 03:54:37    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                      Data Set Page Size  16384
+                                      Max Obs per Page    85
+                                      Filename            ./data/cust_data.parquet
+                                      Release Created     1.5.144
+                                      Host Created        LINUX
+                                      Inode Number        16548026
+                                      Access Permission   rw-r--r--
+                                      File Size (bytes)   13551
+
+
+                                              Variables in Creation Order
+
+                                              #    Variable    Type    Len
+
+                                              1    acc_id      Num       8
+                                              2    var11       Char     12
+                                              3    var9_h1     Num       8
+                                              4    var9_h2     Num       8
+                                              5    var9_h3     Num       8
+                                              6    var9_h4     Num       8
+                                              7    var9_h5     Num       8
+                                              8    var9_h6     Num       8
+                                              9    var10_h1    Num       8
+                                             10    var10_h2    Num       8
+                                             11    var10_h3    Num       8
+                                             12    var10_h4    Num       8
+                                             13    var10_h5    Num       8
+                                             14    var10_h6    Num       8
+                                             15    var4_h1     Num       8
+                                             16    var4_h2     Num       8
+                                             17    var4_h3     Num       8
+                                             18    var5        Num       8
+                                             19    var7        Num       8
+                                             20    var6        Num       8
+                                             21    var2        Num       8
+                                             22    var3        Num       8
+                                             23    var8        Num       8
+
+
+                                                   The Jenner System               03:54 Friday, December 18, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                    Cumulative    Cumulative
+                           var11           Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           OTHR                  12       50.00            12        50.00
+                           SELF                   6       25.00            18        75.00
+                           SELFEMPLOYED           6       25.00            24       100.00
+
+                                                   The Jenner System               03:54 Friday, December 18, 2026     3
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.DATA1             Observations          24
+                         Member Type          DATA                   Variables             40
+                         Engine               PARQUET                Indexes               0
+                         Created              12/18/2026 03:54:37    Observation Length    328
+                         Last Modified        12/18/2026 03:54:37    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  32768
+Max Obs per Page    99
+Filename            /tmp/work/r_31ac551842704b1aa063360e4417bf4e/work/5daf3810-f50a-42e3-a68d-0396c82c933b/data1.parquet
+Release Created     1.5.144
+Host Created        LINUX
+Inode Number        16548027
+Access Permission   rw-r--r--
+File Size (bytes)   23915
+
+
+                                              Variables in Creation Order
+
+                  #    Variable                Type    Len    Label
+
+                  1    acc_id                  Num       8
+                  2    var11                   Char     12
+                  3    var9_h1                 Num       8
+                  4    var9_h2                 Num       8
+                  5    var9_h3                 Num       8
+                  6    var9_h4                 Num       8
+                  7    var9_h5                 Num       8
+                  8    var9_h6                 Num       8
+                  9    var10_h1                Num       8
+                 10    var10_h2                Num       8
+                 11    var10_h3                Num       8
+                 12    var10_h4                Num       8
+                 13    var10_h5                Num       8
+                 14    var10_h6                Num       8
+                 15    var4_h1                 Num       8
+                 16    var4_h2                 Num       8
+                 17    var4_h3                 Num       8
+                 18    var5                    Num       8
+                 19    var7                    Num       8
+                 20    var6                    Num       8
+                 21    var2                    Num       8
+                 22    var3                    Num       8
+                 23    var8                    Num       8
+                 24    TTT                     Num       8
+                 25    _tmp                    Num       8
+                 26    var4_MAX03M             Num       8
+                 27    var4_MSX03M             Num       8    # of mon since var4=maximum in last 3mon
+                 28    var9_AVG06M             Num       8    average var9 in last 6M
+                 29    var10_MAX06M            Num       8    max of var10 in 6M
+                 30    var2_miss_rc            Num       8
+                 31    var3_miss_rc            Num       8
+                 32    var4_MSX03M_miss_rc     Num       8
+                 33    var5_miss_rc            Num       8
+                 34    var6_miss_rc            Num       8
+                 35    var7_miss_rc            Num       8
+                 36    var7_3_miss_rc          Num       8
+                 37    var8_miss_rc            Num       8
+                 38    var9_AVG06M_miss_rc     Num       8
+                 39    var10_MAX06M_miss_rc    Num       8
+                 40    var15                   Num       8
+
+
+                                                   The Jenner System               03:54 Friday, December 18, 2026     4
+
+
+--------
+       0
+
+                                                   The Jenner System               03:54 Friday, December 18, 2026     5
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.DATA2_BIN         Observations          24
+                         Member Type          DATA                   Variables             45
+                         Engine               PARQUET                Indexes               0
+                         Created              12/18/2026 03:54:37    Observation Length    368
+                         Last Modified        12/18/2026 03:54:37    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  32768
+Max Obs per Page    88
+Filename            /tmp/work/r_31ac551842704b1aa063360e4417bf4e/work/5daf3810-f50a-42e3-a68d-0396c82c933b/data2_bin.par
+                    quet
+Release Created     1.5.144
+Host Created        LINUX
+Inode Number        16548033
+Access Permission   rw-r--r--
+File Size (bytes)   27159
+
+
+                                              Variables in Creation Order
+
+                  #    Variable                Type    Len    Label
+
+                  1    acc_id                  Num       8
+                  2    var11                   Char     12
+                  3    var9_h1                 Num       8
+                  4    var9_h2                 Num       8
+                  5    var9_h3                 Num       8
+                  6    var9_h4                 Num       8
+                  7    var9_h5                 Num       8
+                  8    var9_h6                 Num       8
+                  9    var10_h1                Num       8
+                 10    var10_h2                Num       8
+                 11    var10_h3                Num       8
+                 12    var10_h4                Num       8
+                 13    var10_h5                Num       8
+                 14    var10_h6                Num       8
+                 15    var4_h1                 Num       8
+                 16    var4_h2                 Num       8
+                 17    var4_h3                 Num       8
+                 18    var5                    Num       8
+                 19    var7                    Num       8
+                 20    var6                    Num       8
+                 21    var2                    Num       8
+                 22    var3                    Num       8
+                 23    var8                    Num       8
+                 24    TTT                     Num       8
+                 25    _tmp                    Num       8
+                 26    var4_MAX03M             Num       8
+                 27    var4_MSX03M             Num       8    # of mon since var4=maximum in last 3mon
+                 28    var9_AVG06M             Num       8    average var9 in last 6M
+                 29    var10_MAX06M            Num       8    max of var10 in 6M
+                 30    var2_miss_rc            Num       8
+                 31    var3_miss_rc            Num       8
+                 32    var4_MSX03M_miss_rc     Num       8
+                 33    var5_miss_rc            Num       8
+                 34    var6_miss_rc            Num       8
+                 35    var7_miss_rc            Num       8
+                 36    var7_3_miss_rc          Num       8
+                 37    var8_miss_rc            Num       8
+                 38    var9_AVG06M_miss_rc     Num       8
+                 39    var10_MAX06M_miss_rc    Num       8
+                 40    var15                   Num       8
+                 41    var7_3                  Num       8
+                 42    var3_sqrt               Num       8
+                 43    var10_MAX06M_d1k        Num       8
+                 44    var5_d1k                Num       8
+                 45    var14_06M_IND           Num       8
+
+
+                                                        metadata                   03:54 Friday, December 18, 2026     6
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        TGT.MYOUTPUT           Observations          24
+                          Member Type          DATA                   Variables             4
+                          Engine               PARQUET                Indexes               0
+                          Created              12/18/2026 03:54:37    Observation Length    32
+                          Last Modified        12/18/2026 03:54:37    Deleted Observations  0
+                          Protection                                  Compressed            NO
+                          Data Set Type                               Sorted                NO
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                   Data Set Page Size  8192
+                                   Max Obs per Page    254
+                                   Filename            ./data/output/myoutput.parquet
+                                   Release Created     1.5.144
+                                   Host Created        LINUX
+                                   Inode Number        16548037
+                                   Access Permission   rw-r--r--
+                                   File Size (bytes)   3116
+
+
+                                               Variables in Creation Order
+
+                               #    Variable       Type    Len    Label
+
+                               1    acc_id         Num       8
+                               2    var9_AVG06M    Num       8    average var9 in last 6M
+                               3    var15          Num       8
+                               4    var12          Num       8
+
+
+                                                        first 10                   03:54 Friday, December 18, 2026     7
+
+                                              acc_      var9_
+                                       Obs     id      AVG06M    var15      var12
+
+                                         1      1     0.00000      1      0.06400
+                                         2      2     0.00000      0      0.05899
+                                         3      3     0.16667      0      0.18195
+                                         4      4     0.00000      1      0.24045
+                                         5      5     0.16667      1      0.11551
+                                         6      6     0.16667      0      0.09187
+                                         7      7     0.00000      0      0.13962
+                                         8      8     0.00000      1      0.18843
+                                         9      9     0.16667      1      0.47662
+                                        10     10     0.00000      0      0.06135
+
